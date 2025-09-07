@@ -1,20 +1,15 @@
 FROM dart:stable AS build
 
-LABEL version = "1.0"
+WORKDIR /app
+
+COPY calc.dart .
+
+RUN dart compile exe calc.dart -o calc
+
+FROM debian:bookworm-slim
 
 WORKDIR /app
 
-COPY pubsec.* ./
-COPY . .
+COPY --from=build /app/calc /app/calc
 
-RUN dart pub get --offline
-RUN dart compile exe bin/server.dart -o bin/server
-
-FROM scratch
-COPY --from=build /runtime/ /
-COPY --from=build /app/bin/server /app/bin/
-
-
-EXPOSE 8080
-
-CMD [ "/app/bin/server"]
+CMD ["/app/calc"]
